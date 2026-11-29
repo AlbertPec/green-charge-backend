@@ -5,6 +5,23 @@ carbon-intensity:
   api:
     base-url: https://api.carbonintensity.org.uk
 
+reservation:
+  slot-minutes: 30
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}/${DB_NAME}?sslmode=require
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 30000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
 
 energy:
   green-sources:
