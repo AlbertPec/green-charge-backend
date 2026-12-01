@@ -70,7 +70,7 @@ class ReservationControllerTest {
         when(reservationService.create(USER_ID, 1L, START, 2))
                 .thenReturn(reservation);
 
-        mockMvc.perform(post("/api/reservations")
+        mockMvc.perform(post("/reservations")
                         .header("X-User-Id", USER_ID.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -94,7 +94,7 @@ class ReservationControllerTest {
 
     @Test
     void createRequiresAllRequestFields() throws Exception {
-        mockMvc.perform(post("/api/reservations")
+        mockMvc.perform(post("/reservations")
                         .header("X-User-Id", USER_ID.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -110,7 +110,7 @@ class ReservationControllerTest {
 
     @Test
     void createRequiresUserHeader() throws Exception {
-        mockMvc.perform(post("/api/reservations")
+        mockMvc.perform(post("/reservations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -128,7 +128,7 @@ class ReservationControllerTest {
 
     @Test
     void createRejectsMalformedJson() throws Exception {
-        mockMvc.perform(post("/api/reservations")
+        mockMvc.perform(post("/reservations")
                         .header("X-User-Id", USER_ID.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{"))
@@ -143,7 +143,7 @@ class ReservationControllerTest {
         when(reservationService.create(USER_ID, 1L, START, 2))
                 .thenThrow(ReservationConflictException.overlap());
 
-        mockMvc.perform(post("/api/reservations")
+        mockMvc.perform(post("/reservations")
                         .header("X-User-Id", USER_ID.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -171,7 +171,7 @@ class ReservationControllerTest {
                 null);
         when(reservationService.findForUser(USER_ID)).thenReturn(List.of(reservation));
 
-        mockMvc.perform(get("/api/reservations")
+        mockMvc.perform(get("/reservations")
                         .header("X-User-Id", USER_ID.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
@@ -185,7 +185,7 @@ class ReservationControllerTest {
 
     @Test
     void cancelReturnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/reservations/10")
+        mockMvc.perform(delete("/reservations/10")
                         .header("X-User-Id", USER_ID.toString()))
                 .andExpect(status().isNoContent());
 
@@ -197,7 +197,7 @@ class ReservationControllerTest {
         org.mockito.Mockito.doThrow(new ReservationNotFoundException(10L))
                 .when(reservationService).cancel(USER_ID, 10L);
 
-        mockMvc.perform(delete("/api/reservations/10")
+        mockMvc.perform(delete("/reservations/10")
                         .header("X-User-Id", USER_ID.toString()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("RESERVATION_NOT_FOUND"))

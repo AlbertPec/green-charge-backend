@@ -23,7 +23,7 @@ import java.util.UUID;
 
 /** Reservations of the user identified by the {@code X-User-Id} header (a UUID). */
 @RestController
-@RequestMapping("/api/reservations")
+@RequestMapping("/reservations")
 @RequiredArgsConstructor
 public class ReservationController {
 

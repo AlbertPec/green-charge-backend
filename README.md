@@ -196,8 +196,8 @@ Example: `GET /energy/optimal-charging-window?windowHours=6`
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/api/chargers` | List chargers |
-| `GET` | `/api/chargers/{id}/schedule?from=...&to=...` | Read active schedule slots in `[from, to)` |
+| `GET` | `/chargers` | List chargers |
+| `GET` | `/chargers/{id}/schedule?from=...&to=...` | Read active schedule slots in `[from, to)` |
 
 The schedule endpoint also accepts an optional `X-User-Id: <UUID>` header. Each result marks `mine=true` when the reservation belongs to that user.
 
@@ -207,9 +207,9 @@ Every reservation request requires `X-User-Id: <UUID>`.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `POST` | `/api/reservations` | Create a reservation |
-| `GET` | `/api/reservations` | List the user's active and cancelled reservations |
-| `DELETE` | `/api/reservations/{id}` | Cancel the user's reservation |
+| `POST` | `/reservations` | Create a reservation |
+| `GET` | `/reservations` | List the user's active and cancelled reservations |
+| `DELETE` | `/reservations/{id}` | Cancel the user's reservation |
 
 Create-reservation body:
 

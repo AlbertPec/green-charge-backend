@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/chargers")
+@RequestMapping("/chargers")
 @RequiredArgsConstructor
 public class ChargerController {
 

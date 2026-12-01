@@ -51,7 +51,7 @@ class ChargerControllerTest {
         Charger second = charger(2L, "Beta", "Munich", 11);
         when(chargerService.findAll()).thenReturn(List.of(first, second));
 
-        mockMvc.perform(get("/api/chargers"))
+        mockMvc.perform(get("/chargers"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(2))
@@ -80,7 +80,7 @@ class ChargerControllerTest {
                 from.plusHours(5));
         when(chargerService.getSchedule(1L, from, to)).thenReturn(List.of(own, other));
 
-        mockMvc.perform(get("/api/chargers/1/schedule")
+        mockMvc.perform(get("/chargers/1/schedule")
                         .param("from", "2026-12-01T00:00:00")
                         .param("to", "2026-12-02T00:00:00")
                         .header("X-User-Id", currentUser.toString()))
@@ -105,7 +105,7 @@ class ChargerControllerTest {
         when(chargerService.getSchedule(1L, from, to))
                 .thenReturn(List.of(reservation));
 
-        mockMvc.perform(get("/api/chargers/1/schedule")
+        mockMvc.perform(get("/chargers/1/schedule")
                         .param("from", "2026-12-01T00:00:00")
                         .param("to", "2026-12-01T06:00:00"))
                 .andExpect(status().isOk())
@@ -114,14 +114,14 @@ class ChargerControllerTest {
 
     @Test
     void scheduleRequiresFromAndToParameters() throws Exception {
-        mockMvc.perform(get("/api/chargers/1/schedule"))
+        mockMvc.perform(get("/chargers/1/schedule"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
     }
 
     @Test
     void scheduleRejectsMalformedDateParameters() throws Exception {
-        mockMvc.perform(get("/api/chargers/1/schedule")
+        mockMvc.perform(get("/chargers/1/schedule")
                         .param("from", "not-a-date")
                         .param("to", "2026-12-02T00:00:00"))
                 .andExpect(status().isBadRequest())
