@@ -48,6 +48,21 @@ class EnergyMixCalculatorTest {
     }
 
     @Test
+    void calculatesGreenShareForGenerationEntry() {
+        assertEquals(
+                35.0,
+                calculator.calculateGreenShare(entry(
+                        new FuelShare("solar", 20),
+                        new FuelShare("wind", 15),
+                        new FuelShare("coal", 65))));
+    }
+
+    @Test
+    void returnsZeroGreenShareWhenEntryHasNoGreenSources() {
+        assertEquals(0.0, calculator.calculateGreenShare(entry()));
+    }
+
+    @Test
     void calculatesAverageShareForEachFuel() {
         List<GenerationDataEntry> data = List.of(
                 entry(new FuelShare("solar", 20), new FuelShare("coal", 80)),

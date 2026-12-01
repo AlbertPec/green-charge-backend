@@ -5,11 +5,12 @@ import io.github.albertpec.greencharge.energy.client.dto.FuelShare;
 import io.github.albertpec.greencharge.energy.client.dto.GenerationDataEntry;
 import io.github.albertpec.greencharge.energy.client.dto.GenerationResponse;
 import io.github.albertpec.greencharge.energy.domain.ChargingWindowCalculator;
-import io.github.albertpec.greencharge.energy.domain.EnergyMixCalculator;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 
@@ -18,35 +19,38 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class EnergyServiceGetEnergyMixTest {
+class ChargingWindowServiceTest {
 
     @Test
-    void computesDailyGreenEnergyMixForThreeDays() {
-        LocalDate today = LocalDate.now();
+    void returnsTheBestRequestedChargingWindow() {
         EnergyProperties properties = new EnergyProperties();
         properties.setGreenSources(Set.of("solar", "wind"));
 
-        CarbonIntensityClient client = mock(CarbonIntensityClient.class);
+        Clock clock = Clock.fixed(
+                Instant.parse("2026-12-01T15:43:57Z"),
+                ZoneOffset.UTC);
+        LocalDateTime start = LocalDateTime.ofInstant(clock.instant(), clock.getZone())
+                .withSecond(0)
+                .withNano(0);
         List<GenerationDataEntry> data = List.of(
-                entry(today.atTime(1, 0), 20),
-                entry(today.atTime(2, 0), 40),
-                entry(today.plusDays(1).atTime(1, 0), 60),
-                entry(today.plusDays(1).atTime(2, 0), 80),
-                entry(today.plusDays(2).atTime(1, 0), 50),
-                entry(today.plusDays(2).atTime(2, 0), 70)
+                entry(start, 10),
+                entry(start.plusMinutes(30), 80),
+                entry(start.plusMinutes(60), 70),
+                entry(start.plusMinutes(90), 20)
         );
+        CarbonIntensityClient client = mock(CarbonIntensityClient.class);
         when(client.getGeneration(any(), any())).thenReturn(new GenerationResponse(data));
 
-        EnergyService service = new EnergyService(
+        ChargingWindowService service = new ChargingWindowService(
                 client,
                 new ChargingWindowCalculator(properties),
-                new EnergyMixCalculator(properties));
+                clock);
 
-        var result = service.getEnergyMix();
+        var result = service.getChargingWindow(1);
 
-        assertEquals(30.0, result.today().cleanEnergyPercentage());
-        assertEquals(70.0, result.tomorrow().cleanEnergyPercentage());
-        assertEquals(60.0, result.afterTomorrow().cleanEnergyPercentage());
+        assertEquals(data.get(1).from(), result.windowDateTimeStart());
+        assertEquals(data.get(2).to(), result.windowDateTimeEnd());
+        assertEquals(75.0, result.avgCleanEnergyPercentage());
     }
 
     private static GenerationDataEntry entry(LocalDateTime time, double greenPercentage) {

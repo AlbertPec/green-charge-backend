@@ -1,16 +1,14 @@
 package io.github.albertpec.greencharge.energy;
 
-import io.github.albertpec.greencharge.energy.api.dto.ChargingWindowResponse;
 import io.github.albertpec.greencharge.energy.api.dto.DailyEnergyMix;
 import io.github.albertpec.greencharge.energy.api.dto.EnergyMixResponse;
 import io.github.albertpec.greencharge.energy.client.CarbonIntensityClient;
 import io.github.albertpec.greencharge.energy.client.dto.GenerationDataEntry;
-import io.github.albertpec.greencharge.energy.domain.ChargingWindowCalculator;
 import io.github.albertpec.greencharge.energy.domain.EnergyMixCalculator;
-import io.github.albertpec.greencharge.energy.exception.InvalidWindowSizeException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,14 +17,14 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class EnergyService{
+public class EnergyMixService {
 
     private final CarbonIntensityClient client;
-    private final ChargingWindowCalculator chargingWindowCalculator;
     private final EnergyMixCalculator energyMixCalculator;
+    private final Clock clock;
 
     public EnergyMixResponse getEnergyMix(){
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDateTime startDate = today.atStartOfDay();
         LocalDateTime endDate = today.atStartOfDay().plusDays(3);
 
@@ -50,27 +48,6 @@ public class EnergyService{
                 day,
                 energyMixCalculator.calculateAverageFuelsShare(dayData),
                 energyMixCalculator.calculateAverageDailyGreenShare(dayData)
-        );
-    }
-
-    public ChargingWindowResponse getChargingWindow(int chargeHours){
-        if (chargeHours < 0 || chargeHours > 6){
-            throw new InvalidWindowSizeException(chargeHours);
-        }
-
-        int chargeWindowLength = chargeHours * 2;
-        List<GenerationDataEntry> data = this.client.getGeneration(
-                LocalDateTime.now(),
-                LocalDateTime.now().plusHours(48)
-        ).data();
-
-        int windowStartIdx = this.chargingWindowCalculator.findBestWindowStartIndex(data, chargeWindowLength);
-        double avgGreenEnergy = this.chargingWindowCalculator.calculateWindowScore(data,windowStartIdx,chargeWindowLength);
-
-        return new ChargingWindowResponse(
-                data.get(windowStartIdx).from(),
-                data.get(windowStartIdx + chargeWindowLength - 1).to(),
-                avgGreenEnergy
         );
     }
 

@@ -1,6 +1,5 @@
 package io.github.albertpec.greencharge.energy.client;
 
-import io.github.albertpec.greencharge.energy.EnergyProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;

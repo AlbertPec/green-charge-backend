@@ -39,4 +39,11 @@ public class EnergyMixCalculator{
                 .toList();
     }
 
+    public double calculateGreenShare(GenerationDataEntry entry){
+        return entry.generationmix().stream()
+                .filter(share -> this.energyProperties.isGreenSource(share.fuel()))
+                .mapToDouble(FuelShare::perc)
+                .sum();
+    }
+
 }
