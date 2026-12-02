@@ -194,39 +194,102 @@ Example: `GET /energy/optimal-charging-window?windowHours=6`
 
 ### Charger endpoints
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/chargers` | List chargers |
-| `GET` | `/chargers/{id}/schedule?from=...&to=...` | Read active schedule slots in `[from, to)` |
+#### `GET /chargers`
 
-The schedule endpoint also accepts an optional `X-User-Id: <UUID>` header. Each result marks `mine=true` when the reservation belongs to that user.
+Returns all chargers, ordered by name.
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Charger 1",
+    "location": "London",
+    "powerKw": 22
+  }
+]
+```
+
+#### `GET /chargers/{id}/schedule`
+
+Returns active reservations overlapping the requested time range `[from, to)`. Times are UTC `LocalDateTime` values written without an offset. The range must be non-empty and no longer than 31 days.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `from` | date-time | Inclusive start of the schedule range |
+| `to` | date-time | Exclusive end of the schedule range |
+
+Example: `GET /chargers/1/schedule?from=2026-12-01T00:00:00&to=2026-12-02T00:00:00`
+
+```json
+[
+  {
+    "startTime": "2026-12-01T01:00:00",
+    "endTime": "2026-12-01T02:00:00",
+    "mine": true
+  }
+]
+```
+
+The optional `X-User-Id: <UUID>` header marks a slot as `mine=true` when it belongs to that user. Without the header, all slots have `mine=false`.
 
 ### Reservation endpoints
 
-Every reservation request requires `X-User-Id: <UUID>`.
+Every reservation endpoint requires the `X-User-Id: <UUID>` header. Request and response times are UTC `LocalDateTime` values written without an offset.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `POST` | `/reservations` | Create a reservation |
-| `GET` | `/reservations` | List the user's active and cancelled reservations |
-| `DELETE` | `/reservations/{id}` | Cancel the user's reservation |
+#### `POST /reservations`
 
-Create-reservation body:
+Creates a reservation and returns it with status `201 Created`.
 
 ```json
 {
   "chargerId": 1,
-  "startTime": "2026-11-29T14:30:00",
+  "startTime": "2026-12-03T14:30:00",
   "durationHours": 3
 }
 ```
 
-The API requires:
+The response contains the reservation details:
+
+```json
+{
+  "id": 10,
+  "chargerId": 1,
+  "chargerName": "Charger 1",
+  "startTime": "2026-12-03T14:30:00",
+  "endTime": "2026-12-03T17:30:00",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-02T10:00:00"
+}
+```
+
+The request requires all three fields and must satisfy these rules:
 
 - A duration from 1 to 6 whole hours.
 - A start time on a 30-minute boundary.
 - A start time that is not in the past.
 - No overlap with another active reservation for the same charger.
+
+#### `GET /reservations`
+
+Returns the identified user's reservations, including active and cancelled reservations, ordered by start time descending. Cancelled entries have status `CANCELLED` and include a `cancelledAt` timestamp.
+
+```json
+[
+  {
+    "id": 10,
+    "chargerId": 1,
+    "chargerName": "Charger 1",
+    "startTime": "2026-12-03T14:30:00",
+    "endTime": "2026-12-03T17:30:00",
+    "status": "ACTIVE",
+    "createdAt": "2026-12-02T10:00:00"
+  }
+]
+```
+
+#### `DELETE /reservations/{id}`
+
+Cancels the identified user's reservation and returns `204 No Content`. Cancelling an already-cancelled reservation also returns `204`; a reservation that has already started cannot be cancelled. A reservation belonging to another user is returned as not found.
 
 ## Configuration
 
